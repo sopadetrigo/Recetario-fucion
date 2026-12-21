@@ -1,0 +1,541 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cantón × México · Recetario de cocina</title>
+<meta name="claude:search" content="Recetario estándar de 20 platillos y bebidas fusión cantonesa-mexicana. Fichas con gramaje, montaje, costos, merma y precio de venta, con buscador, fichas desplegables y tema claro u oscuro.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+    :root {
+      --bg: #0f1410;
+      --bg-elevated: #171d18;
+      --bg-card: #1c241e;
+      --border: #2a342c;
+      --text: #e8ebe6;
+      --text-muted: #9aa89c;
+      --accent: #8fbc8f;
+      --accent-soft: #5a7a5a;
+      --gold: #c9a66b;
+      --danger: #c47a6a;
+      --radius: 10px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+
+    /* Layout */
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 280px;
+        transform: translateX(-100%);
+        z-index: 100;
+        transition: transform 0.25s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        z-index: 90;
+      }
+      .overlay.show { display: block; }
+      .mobile-bar { display: flex; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 0 0.5rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .nav-section {
+      margin-bottom: 1.1rem;
+    }
+    .nav-section-title {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .nav-link {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover { background: var(--bg-card); color: var(--text); }
+    .nav-link.active {
+      background: rgba(143, 188, 143, 0.12);
+      color: var(--accent);
+    }
+
+    /* Main */
+    .main {
+      padding: 1.5rem 1.75rem 3rem;
+      max-width: 920px;
+    }
+
+    .mobile-bar {
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .menu-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .search-wrap {
+      margin-bottom: 1.5rem;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-soft); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    /* Sections */
+    .section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.25rem;
+    }
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Recipe cards */
+    .recipe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .recipe-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .recipe-card:hover { border-color: var(--accent-soft); }
+    .recipe-card.open { border-color: var(--accent); }
+
+    .recipe-summary {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.15rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .recipe-summary:hover { background: rgba(255,255,255,0.02); }
+
+    .recipe-id {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.15rem;
+    }
+    .recipe-name {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .recipe-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+    .price {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .cost-pct {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .chevron {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      transition: transform 0.2s;
+      margin-top: 0.15rem;
+    }
+    .recipe-card.open .chevron { transform: rotate(180deg); }
+
+    .recipe-body {
+      display: none;
+      padding: 0 1.15rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .recipe-card.open .recipe-body { display: block; }
+
+    .carta {
+      background: rgba(143, 188, 143, 0.07);
+      border-left: 3px solid var(--accent);
+      padding: 0.7rem 0.9rem;
+      margin: 1rem 0 0.9rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .pilares {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .pilar {
+      font-size: 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+    .pilar strong { color: var(--gold); font-weight: 500; }
+
+    .info-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .info-row span { white-space: nowrap; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+    th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid rgba(42, 52, 44, 0.6);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .cost-total td {
+      font-weight: 600;
+      color: var(--accent);
+      border-top: 1px solid var(--border);
+      padding-top: 0.55rem;
+    }
+
+    .price-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+    .price-item label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .price-item value {
+      display: block;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 0.1rem;
+    }
+    .price-item value.accent { color: var(--accent); }
+
+    .instrucciones {
+      margin-top: 0.5rem;
+    }
+    .instrucciones h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+    .instrucciones ol {
+      padding-left: 1.2rem;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .instrucciones li { margin-bottom: 0.3rem; }
+    .instrucciones .montaje {
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .allergen {
+      font-size: 0.8rem;
+      color: var(--danger);
+      margin-top: 0.75rem;
+    }
+
+    /* Fundamentos */
+    .fundamento {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .fundamento h3 {
+      font-size: 0.95rem;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+    .fundamento p, .fundamento ul {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .fundamento ul { padding-left: 1.2rem; margin-top: 0.3rem; }
+    .fundamento li { margin-bottom: 0.25rem; }
+
+    /* Cost summary table */
+    .cost-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+    .cost-table {
+      min-width: 640px;
+    }
+    .cost-table th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-elevated);
+    }
+    .cost-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .cost-table .id-col { color: var(--gold); font-weight: 500; }
+
+    /* Empty / no results */
+    .no-results {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Footer note */
+    .footer-note {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Autor */
+    .author-tag { font-size: 0.75rem; color: var(--gold); letter-spacing: 0.04em; margin-top: 0.35rem; }
+    .section-header .author-tag { margin-top: 0.5rem; }
+
+    /* Marca de agua */
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='220'><text x='160' y='110' text-anchor='middle' transform='rotate(-25 160 110)' font-family='Georgia,serif' font-size='20' fill='%23c9a45c'>Miguel Santillan</text></svg>"); background-repeat: repeat; opacity: 0.09;
+    }
+    @media print { body::after { opacity: 0.12; } }
+    .recipe-sign { margin-top: 1rem; padding-top: 0.6rem; border-top: 1px dashed var(--border); font-size: 0.72rem; color: var(--gold); text-align: right; letter-spacing: 0.05em; }
+    .section-sign { margin-top: 2rem; font-size: 0.78rem; color: var(--gold); text-align: center; letter-spacing: 0.05em; }
+
+    .recipe-img-wrap {
+      width: 100%;
+      max-width: 280px;
+      margin: 0.85rem 0 0.5rem;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0a0e0b;
+    }
+    .recipe-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1.1;
+      object-fit: cover;
+      object-position: center;
+    }
+    .recipe-summary-with-thumb {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+    .recipe-thumb {
+      width: 64px;
+      height: 72px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #0a0e0b;
+    }
+  </style><style>@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f6f2;--bg-elevated:#eaeee7;--bg-card:#fff;--border:#d4dbd1;--text:#17201a;--text-muted:#55635a;--accent:#2f6b3c;--gold:#7d5a17;--danger:#a3402c;color-scheme:light}}:root[data-theme=light]{--bg:#f5f6f2;--bg-elevated:#eaeee7;--bg-card:#fff;--border:#d4dbd1;--text:#17201a;--text-muted:#55635a;--accent:#2f6b3c;--gold:#7d5a17;--danger:#a3402c;color-scheme:light}.theme{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:110}table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid var(--border);text-align:left}.tw{overflow-x:auto}.app>main{min-width:0}</style></head><body><div class="overlay" id="overlay"></div><button class="menu-btn theme" id="theme" aria-label="Cambiar tema">◐</button>
+<div class="mobile-bar"><button class="menu-btn" id="menuBtn" aria-label="Menú">☰</button><strong>Cantón × México</strong><span class="author-tag">Miguel Santillan</span></div>
+<div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><h1>Cantón × México</h1><p>Cocina de autor</p><div class="author-tag">Por Miguel Santillan</div></div>
+<div class="nav-section"><div class="nav-section-title">Antes de cocinar</div><button class="nav-link " data-section="fundamentos">Fundamentos y reglas</button><button class="nav-link " data-section="resumen">Resumen de costos</button><button class="nav-link " data-section="insumos">Insumos y precios</button></div>
+<div class="nav-section"><div class="nav-section-title">Carta</div><button class="nav-link active" data-section="c0">Entradas</button><button class="nav-link " data-section="c1">Platos fuertes</button><button class="nav-link " data-section="c2">Postres</button><button class="nav-link " data-section="c3">Bebidas alcohólicas</button><button class="nav-link " data-section="c4">Bebidas sin alcohol</button></div></aside>
+<main class="main"><div class="search-wrap"><input type="search" class="search-input" id="search" placeholder="Buscar platillo, ingrediente o código (E1, F2…)"></div>
+<section class="section" id="fundamentos"><div class="section-header"><h2>Fundamentos y reglas de la casa</h2></div><div class="fundamento"><h3>Premisa</h3><p>Cocina de autor que cruza técnica cantonesa (vapor, wok, laqueado) con ingredientes mexicanos.</p></div><div class="fundamento"><h3>Costeo</h3><p>Bruto = neto ÷ (1 − merma). Se suma 5 % de condimentos y gas. Costo objetivo: 30 % comida, 22 % bebidas; IVA 16 %. La utilidad no descuenta sueldos ni renta.</p></div><div class="fundamento"><h3>Precios</h3><p>Estimados a diciembre 2026. Solo cerdo, costilla y queso Oaxaca parten de referencias publicadas. Cotiza con tu proveedor.</p></div><div class="fundamento"><h3>Inocuidad</h3><p>Ave a 74 °C. Atún crudo al centro: congelado previo a -20 °C por 7 días. Clara pasteurizada. Frío a 4 °C.</p></div></section>
+<section class="section " id="resumen"><div class="section-header"><h2>Resumen de costos</h2><p>Costo, venta y utilidad por porción</p><div class="author-tag">Miguel Santillan</div></div><div class="recipe-list" id="list-resumen"></div></section><section class="section " id="insumos"><div class="section-header"><h2>Insumos y precios</h2><p>Precio por kg o L, de mayor a menor</p><div class="author-tag">Miguel Santillan</div></div><div class="recipe-list" id="list-insumos"></div></section>
+<section class="section active" id="c0"><div class="section-header"><h2>Entradas</h2><p>Toca una ficha para abrirla</p><div class="author-tag">Miguel Santillan</div></div><div class="recipe-list" id="list-c0"></div></section><section class="section " id="c1"><div class="section-header"><h2>Platos fuertes</h2><p>Toca una ficha para abrirla</p><div class="author-tag">Miguel Santillan</div></div><div class="recipe-list" id="list-c1"></div></section><section class="section " id="c2"><div class="section-header"><h2>Postres</h2><p>Toca una ficha para abrirla</p><div class="author-tag">Miguel Santillan</div></div><div class="recipe-list" id="list-c2"></div></section><section class="section " id="c3"><div class="section-header"><h2>Bebidas alcohólicas</h2><p>Toca una ficha para abrirla</p><div class="author-tag">Miguel Santillan</div></div><div class="recipe-list" id="list-c3"></div></section><section class="section " id="c4"><div class="section-header"><h2>Bebidas sin alcohol</h2><p>Toca una ficha para abrirla</p><div class="author-tag">Miguel Santillan</div></div><div class="recipe-list" id="list-c4"></div></section></main></div><script>
+// clave:[nombre, $/kg·L, merma %, marca] r=referencia publicada, i=importado
+const I={qo:['Queso Oaxaca',150,0,'r'],po:['Chile poblano',70,25],wo:['Masa wonton/rollito',110,5,'i'],ac:['Aceite (absorción)',55,0],tm:['Pulpa de tamarindo',90,10],az:['Azúcar',30,0],ce:['Cerdo (pierna)',105,30,'r'],ax:['Achiote y cítricos',90,5],cm:['Cebolla morada',45,12],hb:['Chile habanero',120,8],mi:['Miel',140,0],ha:['Harina de trigo',24,2],cb:['Cebolla / cebollín',40,15],ci:['Cilantro',60,30],sv:['Salsa verde (tomate, serrano)',55,10],at:['Atún aleta amarilla',380,8],so:['Salsa de soya',95,0,'i'],je:['Jengibre',110,18],ag:['Aguacate',75,30],ch:['Aceite de chile',220,0],to:['Tortilla / tostada',40,3],pt:['Pato entero',230,45,'i'],ml:['Mole negro en pasta',260,0],ar:['Arroz',32,0],cs:['Costilla de cerdo',125,20,'r'],pi:['Piña',30,45],ma:['Masa de maíz',22,0],fi:['Fideo de trigo',80,0,'i'],cz:['Chorizo',140,5],el:['Elote en grano',60,0],hu:['Huachinango entero',260,10],ji:['Jitomate',35,8],ao:['Aceituna y alcaparra',190,0,'i'],hv:['Huevo / clara',55,12],le:['Leche entera',28,0],mq:['Mantequilla / manteca',190,0],cj:['Cajeta',150,0],hr:['Harina de arroz glutinoso',90,0,'i'],cy:['Chamoy y chile en polvo',110,0],lc:['Leche de coco',95,0,'i'],jz:['Té jazmín (hoja)',700,0,'i'],mg:['Mango',45,35],aj:['Ajonjolí',120,0],hl:['Helado de vainilla',120,0],gc:['Galleta/churro molido',90,0],cc:['Chocolate con chile',180,0],tq:['Tequila blanco',320,0],mz:['Mezcal',480,0],ol:['Té oolong (hoja)',900,0,'i'],li:['Limón (fruta)',35,55],sl:['Sal / chile para escarchar',60,0],tr:['Toronja (jugo)',35,55],sd:['Agua mineral',25,0],os:['Jarabe de osmanthus',350,0,'i'],lq:['Lichi (lata/jugo)',130,0,'i'],ce2:['Cerveza clara',55,0],sp:['Salsa picante',80,0],ja:['Flor de jamaica',220,3],cr:['Crisantemo seco',650,0,'i'],ls:['Bebida de soya',35,0],ca:['Canela y vainilla',400,0],hi:['Hielo',8,10],ag2:['Agua filtrada',3,0]};
+const G=['Entradas','Platos fuertes','Postres','Con alcohol','Sin alcohol'];
+// [grupo,nombre,ingredientes clave g-netos,pasos,recipiente,montaje,alérgenos,min,control]
+const D=[
+[0,'Wontons de queso y poblano','wo 60,qo 60,po 40,ac 15,tm 20,az 10','Asar, pelar y rajar poblano|Rellenar 6 piezas (10 g queso + 6 g rajas), sellar con agua|Freír a 175 °C, 2–3 min|Reducir tamarindo con azúcar a napar','Plato rectangular de pizarra','6 piezas en línea; salsa en pocillo a la derecha','Gluten, lácteos',8,'Armar en mise en place; freír al pedido'],
+[0,'Rollitos de cochinita pibil','wo 45,ce 70,ax 12,cm 25,ac 15,hb 5,mi 20','Marinar cerdo con achiote y cocer tapado 3 h a 150 °C|Deshebrar, escurrir y enfriar|Armar 3 rollitos con cebolla encurtida|Freír a 175 °C, 3–4 min; emulsionar habanero con miel','Plato oval blanco','3 rollitos cortados en diagonal; dip al centro','Gluten',10,'Relleno frío y seco para que no reviente'],
+[0,'Bao de carnitas','ha 70,az 6,ac 5,ce 80,cb 15,ci 5,sv 30','Fermentar masa 1 h; porcionar 2 × 50 g|Vaporear 12 min|Confitar cerdo 2.5 h y dorar|Rellenar al pedido','Vaporera de bambú','2 bao abiertos; salsa verde aparte','Gluten',7,'Regenerar pan 4 min al vapor'],
+[0,'Tostada de atún cantonesa','at 70,so 10,je 5,to 25,ag 40,ch 5,aj 2','Marinar atún 5 min en soya y jengibre|Sellar 20 s por lado|Laminar 5 mm|Montar sobre aguacate','Plato de cerámica oscura','2 tostadas; atún en abanico, gotas de aceite','Pescado, soya, gluten, ajonjolí',6,'Centro crudo: usar pescado congelado antes para parásitos (-20 °C, 7 días)'],
+[1,'Pato en mole cantonés','pt 250,ml 60,so 10,mi 10,ar 70','Secar piel 12 h con soya y miel|Hornear 200 °C hasta 74 °C internos|Diluir mole con caldo y hervir suave|Vaporear arroz','Plato hondo amplio','Espejo de mole, pato encima sin cubrir la piel; arroz a un lado','Soya, frutos secos, ajonjolí, gluten',15,'Mole puede llevar cacahuate o almendra'],
+[1,'Costillas char siu al pastor','cs 280,ax 30,pi 60,mi 20,so 15,ma 90','Marinar 12 h con achiote, piña y soya|Hornear tapado 150 °C, 2.5 h|Laquear a 220 °C, 10 min|Tortear 3 piezas de 30 g','Tabla o charola de hierro','Costillar cortado, piña asada, tortillas en canasto','Soya, gluten',14,'Precocer antes del servicio; laquear al pedido'],
+[1,'Chow mein de chorizo y rajas','fi 100,cz 60,po 50,el 40,so 15,ac 10,cb 15','Cocer fideo al dente y aceitar|Dorar chorizo en wok muy caliente|Saltear poblano y elote|Añadir fideo y soya 90 s','Tazón ancho','Nido alto; cebollín arriba','Gluten, soya',7,'Máximo 2 porciones por wok'],
+[1,'Pescado al vapor veracruzana-cantonesa','hu 450,je 10,cb 25,ji 120,ao 25,so 15,ac 10','Marcar el pescado y cubrir con jengibre|Vaporear 12–15 min hasta 63 °C|Guisar jitomate, aceituna y alcaparra|Bañar; terminar con cebollín y aceite caliente','Platón oval hondo','Pescado entero, salsa al costado, cebollín arriba','Pescado, soya, gluten',18,'Avisar al comensal que tiene espinas'],
+[2,'Tarta de huevo de cajeta','ha 40,mq 22,hv 35,le 45,az 8,cj 20,ca 0.5','Forrar 2 moldes de 6 cm|Colar natilla de huevo, leche y azúcar|Poner cajeta al fondo y llenar al 80 %|Hornear 180 °C, 18–20 min','Plato pequeño blanco','2 tartas; hilo de cajeta','Gluten, huevo, lácteos',3,'Hornear por tanda antes del servicio'],
+[2,'Mochi de tamarindo y chamoy','hr 45,az 20,ag2 55,tm 30,cy 8,li 5','Cocer masa al vapor 15 min|Amasar y porcionar 3 × 35 g|Rellenar con pasta de tamarindo|Espolvorear chile y limón','Plato de piedra','3 piezas en triángulo','Sin alérgenos principales; revisar chamoy',3,'Riesgo de asfixia: piezas pequeñas'],
+[2,'Arroz con leche de coco y jazmín','ar 40,lc 120,le 80,az 25,jz 2,mg 60,aj 3','Infusionar jazmín 4 min y colar|Cocer arroz 25 min moviendo|Enfriar en baño de hielo|Terminar con mango y ajonjolí','Copa o cuenco','Arroz abajo, mango en cubos, ajonjolí','Lácteos, ajonjolí',3,'Enfriar rápido; conservar a 4 °C'],
+[2,'Helado frito con churro','hl 100,gc 40,hv 15,ca 1,ac 15,cc 30','Bolear 100 g y congelar 2 h|Empanizar dos veces y congelar 2 h|Freír 20–30 s a 185 °C|Salsear','Cuenco hondo frío','Salsa al fondo, bola al centro, canela','Lácteos, gluten, huevo',3,'Freír directo del congelador'],
+[3,'Margarita de té oolong','tq 60,ol 2,ag2 45,li 30,az 12,je 3,sl 3,hi 150','Infusionar té 4 min y enfriar|Escarchar con sal y jengibre|Agitar 12 s|Colar sobre hielo','Vaso old fashioned','Rodaja de limón','Alcohol',3,'Tener té frío listo'],
+[3,'Paloma cantonesa','tq 50,tr 90,sd 90,os 20,li 10,hi 150','Llenar de hielo|Verter tequila, jugos y jarabe|Completar con soda|Mover una vez','Vaso highball','Gajo de toronja','Alcohol',2,'Soda siempre al final'],
+[3,'Mezcal sour de lichi','mz 50,lq 45,li 25,hv 25,ch 0.2,hi 150','Batir en seco 10 s|Añadir hielo y agitar 12 s|Doble colado|Tres gotas de aceite de chile','Copa coupe','Gotas en línea y un lichi','Alcohol, huevo',4,'Usar clara pasteurizada'],
+[3,'Michelada de soya','ce2 355,li 30,so 5,sp 8,sl 5,hi 100','Escarchar tarro|Poner limón, soya y salsa|Agregar hielo|Servir cerveza inclinando','Tarro frío','Media rueda de limón','Alcohol, gluten, soya',2,'Preparar escarchado por adelantado'],
+[4,'Agua de jamaica y crisantemo','ja 8,cr 2,mi 15,ag2 300,hi 100','Infusionar jamaica y crisantemo 8 min|Endulzar y colar|Enfriar|Servir con hielo','Vaso alto','Una flor seca','Polen (flores)',2,'Lote diario'],
+[4,'Horchata de arroz y soya','ar 30,ls 150,ag2 150,az 25,ca 1,aj 3,hi 80','Remojar arroz 4 h|Licuar con canela y ajonjolí|Colar fino y sumar soya|Agitar antes de servir','Vaso de barro','Canela espolvoreada','Soya, ajonjolí',2,'Refrigerar; vida de 24 h'],
+[4,'Limonada de jengibre y chile','li 45,je 8,az 25,ag2 250,sl 4,hi 120','Hacer jarabe con jengibre|Escarchar|Mezclar limón, jarabe y agua|Servir con hielo','Vaso highball','Rodaja de limón','Sin alérgenos principales',2,'Exprimir por turno'],
+[4,'Té de jazmín con tamarindo','jz 3,tm 30,az 20,ag2 280,li 8,hi 120','Infusionar jazmín 4 min|Disolver tamarindo y azúcar|Colar y enfriar|Servir con hielo','Vaso alto','Rodaja de limón','Sin alérgenos principales',2,'No pasar la infusión: amarga']];
+const $=x=>'$'+x.toFixed(2);
+const calc=d=>{const r=d[2].split(',').map(s=>{const[k,g]=s.split(' '),[n,p,m]=I[k],b=g/(1-m/100);return{n,g:+g,b,p,c:b*p/1000,w:(b-g)*p/1000}});const s=r.reduce((a,x)=>a+x.c,0),ind=s*.05,c=s+ind,obj=d[0]<3?.3:.22,pv=Math.ceil(c/obj*1.16/5)*5,neto=pv/1.16;return{r,c,ind,pv,neto,u:neto-c,pc:c/neto*100,w:r.reduce((a,x)=>a+x.w,0)}};
+const C=D.map(calc),med=[...C].map(x=>x.c).sort((a,b)=>a-b)[10];
+
+const desc=`Queso Oaxaca y rajas, salsa agridulce de tamarindo.|Cochinita, cebolla encurtida y habanero con miel.|Pan al vapor, carnitas y salsa verde.|Atún sellado, soya, jengibre, aguacate y aceite de chile.|Piel crujiente, mole negro y arroz al vapor.|Laqueadas con achiote y piña, tortillas a mano.|Fideos al wok con chorizo, poblano y elote.|Pescado entero con jengibre, jitomate, aceitunas y alcaparras.|Dan tat con cajeta y canela.|Mochi suave de tamarindo con chile y limón.|Cremoso, con mango fresco y ajonjolí.|Empanizado en churro, chocolate con chile.|Tequila, té oolong, limón y sal de jengibre.|Tequila, toronja, soda y osmanthus.|Mezcal, lichi, limón, clara y gotas de chile.|Cerveza clara, limón, soya y tajín.|Jamaica y crisantemo con miel.|Arroz, leche de soya, canela y ajonjolí.|Limón, jengibre fresco y chile.|Jazmín con tamarindo y limón.`.split('|'),P='EFPAS',code=i=>P[D[i][0]]+(D.slice(0,i+1).filter(d=>d[0]==D[i][0]).length);
+const el=i=>document.getElementById(i),f=x=>x.toFixed(2);
+const tbl=(h,r)=>`<div class="cost-table-wrap"><table class="cost-table"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.join('')}</tbody></table></div>`,tr=a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+function card(d,i){const c=C[i],liq=d[0]>2,tot=c.r.reduce((a,x)=>a+x.g,0),it=(l,v,a='')=>`<div class="price-item"><label>${l}</label><value class="${a}">${v}</value></div>`;
+return `<article class="recipe-card" data-k="${(code(i)+' '+d[1]+' '+c.r.map(x=>x.n)).toLowerCase()}"><div class="recipe-summary"><div><div class="recipe-id">${code(i)}</div><div class="recipe-name">${d[1]}</div></div><div class="recipe-meta"><div class="price">$${c.pv}</div><div class="cost-pct">${c.pc.toFixed(1)}% costo</div><span class="chevron">▾</span></div></div>
+<div class="recipe-body"><div class="carta">${desc[i]}</div><div class="info-row"><span>Peso neto: ${f(tot)} ${liq?'ml/g':'g'}</span><span>Pase: ${d[7]} min</span><span>Merma: ${$(c.w)}</span></div>
+<div class="price-box">${it('Precio venta',$(c.pv),'accent')+it('Sin IVA',$(c.neto))+it('Costo',$(c.c))+it('Utilidad',$(c.u))+it('% Costo',c.pc.toFixed(1)+'%')}</div>
+${tbl(['Ingrediente','Cant.','Unidad','Merma','Bruto','Costo $','%'],c.r.map(x=>tr([x.n,+x.g.toFixed(1),'g/ml',Math.round((1-x.g/x.b)*100)+'%',x.b.toFixed(1),f(x.c),f(x.c/c.c*100)])).concat(`<tr class="cost-total"><td colspan="5">Costo total (incluye 5 % de condimentos y gas)</td><td>${f(c.c)}</td><td>100%</td></tr>`))}
+<div class="instrucciones"><h4>Instrucciones</h4><ol>${d[3].split('|').map(s=>`<li>${s}</li>`).join('')}</ol><p class="montaje">Recipiente: ${d[4]}. Montaje: ${d[5]}</p></div><p class="allergen">Alérgenos: ${d[6]}. ${d[8]}</p><div class="recipe-sign">© Miguel Santillan</div></div></article>`}
+[0,1,2,3,4].forEach(k=>el('list-c'+k).innerHTML=D.map((d,i)=>d[0]==k?card(d,i):'').join(''));
+el('list-resumen').innerHTML=tbl(['Código','Platillo','Costo','Venta','Utilidad','%'],D.map((d,i)=>tr([code(i),d[1],$(C[i].c),$(C[i].pv),$(C[i].u),C[i].pc.toFixed(1)])));
+el('list-insumos').innerHTML=tbl(['Insumo','$ kg/L','Merma','Nivel','Origen'],Object.values(I).sort((a,b)=>b[1]-a[1]).map(x=>tr([x[0],$(x[1]),x[2]+'%',x[1]>=150?'Alto':'Bajo',x[3]=='i'?'Importado':x[3]=='r'?'Referencia':'Estimado'])));
+const links=document.querySelectorAll('.nav-link'),secs=document.querySelectorAll('.section'),menu=o=>{el('sidebar').classList.toggle('open',o);el('overlay').classList.toggle('show',o)};
+let cur='c0';
+function showSection(id){cur=id;el('search').value='';document.querySelectorAll('.recipe-card').forEach(a=>a.style.display='');secs.forEach(s=>s.classList.toggle('active',s.id==id));links.forEach(l=>l.classList.toggle('active',l.dataset.section==id));menu(false);scrollTo(0,0)}
+links.forEach(l=>l.onclick=()=>showSection(l.dataset.section));
+el('menuBtn').onclick=()=>menu(true);el('overlay').onclick=()=>menu(false);
+document.addEventListener('click',e=>{const s=e.target.closest('.recipe-summary');if(s)s.parentNode.classList.toggle('open')});
+el('search').oninput=e=>{const t=e.target.value.trim().toLowerCase();if(!t)return showSection(cur);secs.forEach(s=>s.classList.toggle('active',/^c\d/.test(s.id)));document.querySelectorAll('.recipe-card').forEach(a=>a.style.display=a.dataset.k.includes(t)?'':'none')};
+el('theme').onclick=()=>{const r=document.documentElement,l=r.dataset.theme?r.dataset.theme=='light':matchMedia('(prefers-color-scheme:light)').matches;r.dataset.theme=l?'dark':'light'};
+</script></body></html>
